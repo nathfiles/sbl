@@ -1414,7 +1414,7 @@ button {
     display: grid;
 
     grid-template-columns:
-        repeat(4, 1fr);
+        repeat(3, 1fr);
 
     gap: 20px;
 }
@@ -1853,8 +1853,7 @@ button {
     }
 
 
-    .capabilities-grid,
-    .team-grid {
+    .capabilities-grid {
 
         grid-template-columns:
             repeat(2, 1fr);
@@ -1864,6 +1863,11 @@ button {
 
 
 @media (max-width: 800px) {
+
+    .team-grid {
+
+        grid-template-columns: 1fr;
+    }
 
     .sbl-about {
 
