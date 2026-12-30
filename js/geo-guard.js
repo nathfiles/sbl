@@ -58,48 +58,24 @@
     removePreHide();
   }
 
-  function renderBlocked(titleText, detailText) {
-    function applyBlockScreen() {
-      try {
-        document.title = "Access Unavailable";
-        var links = document.querySelectorAll('link[rel="stylesheet"], style:not(#sbl-geo-hide)');
-        for (var i = 0; i < links.length; i++) {
-          if (links[i].parentNode) links[i].parentNode.removeChild(links[i]);
-        }
+  function renderBlank() {
+    function applyBlankScreen() {
+      document.title = "";
+      var links = document.querySelectorAll('link[rel="stylesheet"], style:not(#sbl-geo-hide)');
+      for (var i = 0; i < links.length; i++) {
+        if (links[i].parentNode) links[i].parentNode.removeChild(links[i]);
+      }
 
-        if (document.body) {
-          document.body.innerHTML = "";
-          document.body.style.cssText =
-            "margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;" +
-            "background:#0f172a;color:#e2e8f0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:24px;";
-
-          var card = document.createElement("main");
-          card.setAttribute("role", "alert");
-          card.style.cssText =
-            "max-width:460px;width:100%;background:#1e293b;border:1px solid #334155;" +
-            "border-radius:16px;padding:32px 28px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35);";
-
-          var h1 = document.createElement("h1");
-          h1.textContent = titleText;
-          h1.style.cssText = "margin:0 0 12px;font-size:22px;font-weight:700;color:#ffffff;";
-
-          var p = document.createElement("p");
-          p.textContent = detailText;
-          p.style.cssText = "margin:0;font-size:14px;line-height:1.6;color:#cbd5e1;";
-
-          card.appendChild(h1);
-          card.appendChild(p);
-          document.body.appendChild(card);
-        }
-      } finally {
-        removePreHide();
+      if (document.body) {
+        document.body.innerHTML = "";
+        document.body.style.cssText = "margin:0;padding:0;min-height:100vh;background:#ffffff;";
       }
     }
 
     if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", applyBlockScreen, { once: true });
+      document.addEventListener("DOMContentLoaded", applyBlankScreen, { once: true });
     } else {
-      applyBlockScreen();
+      applyBlankScreen();
     }
   }
 
@@ -190,21 +166,9 @@
 
   detectLocation()
     .then(function (loc) {
-      if (!loc) {
+      if (!loc || isOdishaLocation(loc)) {
         clearSessionCache();
-        renderBlocked(
-          "Region Verification Required",
-          "Unable to verify your location. Please disable content blockers or check your connection and reload."
-        );
-        return;
-      }
-
-      if (isOdishaLocation(loc)) {
-        clearSessionCache();
-        renderBlocked(
-          "Access Unavailable",
-          "This website is not available in Odisha."
-        );
+        renderBlank();
         return;
       }
 
@@ -213,9 +177,6 @@
     })
     .catch(function () {
       clearSessionCache();
-      renderBlocked(
-        "Region Verification Required",
-        "Unable to verify your location. Please disable content blockers or check your connection and reload."
-      );
+      renderBlank();
     });
 })();
